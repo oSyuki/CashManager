@@ -3,4 +3,8 @@ project(TaskManager C)
 
 set(CMAKE_C_STANDARD 11)
 
-add_executable(TaskManager main.c)
+add_executable(TaskManager
+        main.c
+        transaction.c
+        storage.c
+)
