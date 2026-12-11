@@ -10,7 +10,7 @@ static int showMenu(void) {
     int option;
 
     printf("============================\n");
-    printf("        MONEY MANAGER      \n");
+    printf("         CASH MANAGER       \n");
     printf("============================\n");
     printf("\n");
     printf("[1] Registrar receita\n");
