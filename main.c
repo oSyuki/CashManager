@@ -4,6 +4,7 @@
 #include <string.h>
 
 #define MAX_TRANSACTIONS 50
+#define TRANSACTIONS_FILE "transactions.txt"
 
 typedef struct {
     int id;
@@ -67,9 +68,9 @@ void listTransactions(Transaction transactions[], int totalTransactions) {
             transactionType = "Desconhecido";
         }
 
-        printf("\n============================\n");
-        printf("       LISTA DE TRANSACOES    \n");
-        printf("\n============================\n");
+        printf("============================\n");
+        printf("       Transacao ID: %d     \n", transactions[i].id);
+        printf("============================\n");
         printf("\n");
         printf("Tipo de transacao: %s \n", transactionType);
         printf("ID: %d\n", transactions[i].id);
@@ -285,14 +286,68 @@ int updateTransaction(Transaction transactions[], int totalTransactions) {
     return 0;
 }
 
+int getNextId(Transaction transactions[], int totalTransactions) {
+    int highestId = 0;
 
+    for (int i = 0; i < totalTransactions; i++) {
+        if (transactions[i].id > highestId) {
+            highestId = transactions[i].id;
+        }
+    }
 
+    return highestId + 1;
+}
+
+int loadTransactions(Transaction transactions[]) {
+    int totalTransactions = 0;
+    FILE *file = fopen(TRANSACTIONS_FILE, "r");
+
+    if (file == NULL) {
+        return 0;
+    }
+
+    while (
+    totalTransactions < MAX_TRANSACTIONS &&
+    fscanf(
+        file,
+        "%d;%d;%f;%99[^\n]\n",
+        &transactions[totalTransactions].id, &transactions[totalTransactions].type, &transactions[totalTransactions].amount, transactions[totalTransactions].description
+    ) == 4
+) {
+        totalTransactions++;
+}
+
+    fclose(file);
+    return totalTransactions;
+}
+
+int saveTransactions(Transaction transactions[], int totalTransactions) {
+    FILE *file = fopen(TRANSACTIONS_FILE, "w");
+
+    if (file == NULL) {
+        return 0;
+    }
+
+    for (int i = 0; i < totalTransactions; i++) {
+        fprintf(
+            file,
+            "%d;%d;%.2f;%s\n",
+            transactions[i].id,
+            transactions[i].type,
+            transactions[i].amount,
+            transactions[i].description
+        );
+    }
+
+    fclose(file);
+    return 1;
+}
 
     int main(void) {
         Transaction transactions[MAX_TRANSACTIONS];
 
-        int totalTransactions = 0;
-        int nextId = 1;
+        int totalTransactions = loadTransactions(transactions);
+        int nextId = getNextId(transactions, totalTransactions);
 
         int option;
 
@@ -304,6 +359,7 @@ int updateTransaction(Transaction transactions[], int totalTransactions) {
                     if (addIncome(transactions, totalTransactions, nextId)) {
                         totalTransactions++;
                         nextId++;
+                        saveTransactions(transactions, totalTransactions);
                     }
                     break;
 
@@ -311,6 +367,7 @@ int updateTransaction(Transaction transactions[], int totalTransactions) {
                     if (addExpense(transactions, totalTransactions, nextId)) {
                         totalTransactions++;
                         nextId++;
+                        saveTransactions(transactions, totalTransactions);
                     }
                     break;
 
@@ -359,11 +416,14 @@ int updateTransaction(Transaction transactions[], int totalTransactions) {
                 case 6:
                     if (deleteTransactions(transactions, totalTransactions) == 1) {
                         totalTransactions--;
+                        saveTransactions(transactions, totalTransactions);
                     }
                      break;
 
                 case 7:
-                    updateTransaction(transactions, totalTransactions);
+                    if (updateTransaction(transactions, totalTransactions)) {
+                        saveTransactions(transactions, totalTransactions);
+                    }
                      break;
 
 
