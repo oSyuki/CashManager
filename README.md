@@ -17,7 +17,7 @@ O CashManager permite registrar receitas e despesas, acompanhar o saldo e consul
 
 ## Tecnologias utilizadas
 
-- Linguagem C
+- Linguagem C (C11)
 - CMake
 - CLion
 - Git e GitHub
@@ -40,7 +40,14 @@ CashManager/
 
 ## Como executar
 
-### Pré-requisitos
+### Pelo executável (Windows)
+
+1. Acesse a seção [Releases](../../releases) do repositório.
+2. Baixe o pacote da versão mais recente.
+3. Extraia os arquivos para uma pasta de sua preferência.
+4. Execute `CashManager.exe`.
+
+### Pré-requisitos para compilação
 
 - Compilador C compatível com C11.
 - CMake 4.4 ou superior.
@@ -55,7 +62,7 @@ CashManager/
 
 ### Pelo terminal
 
-Na pasta raiz do projeto:
+Na pasta raiz do projeto, execute:
 
 ```bash
 cmake -S . -B build
@@ -67,6 +74,8 @@ cmake --build build
 As transações são armazenadas localmente no arquivo `transactions.txt`.
 
 Esse arquivo é ignorado pelo Git para evitar o envio de informações financeiras pessoais ao repositório.
+
+Caso o arquivo ainda não exista, o programa poderá criá-lo automaticamente durante a utilização.
 
 ## Documentação
 
